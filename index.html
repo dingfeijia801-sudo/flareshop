@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
     <title>Flare 数字市场 | 去中心化商品交易平台</title>
     <style>
+        /* 样式与之前完全相同，为节省篇幅略去，实际使用时保留完整样式 */
         * {
             margin: 0;
             padding: 0;
@@ -92,6 +93,12 @@
 
         button:active {
             transform: translateY(1px);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
         }
 
         .btn-outline {
@@ -410,7 +417,7 @@
         <div class="loading">加载商品中...</div>
     </div>
 
-    <!-- 购买记录区域 -->
+    <!-- 购买记录区域（仅登录后显示） -->
     <div id="purchasesContainer" class="purchases-list" style="display: none;">
         <h3>📋 我的购买记录</h3>
         <div id="purchasesList"></div>
@@ -462,9 +469,11 @@
     const EXPLORER = "https://flare-explorer.flare.network";
     const NATIVE_CURRENCY = { name: "Flare", symbol: "FLR", decimals: 18 };
 
+    // 全局变量
     let provider, signer, contract;
     let currentAccount = null;
     let pendingBalanceWei = ethers.BigNumber.from(0);
+    let readOnlyContract = null;  // 只读合约实例，用于未登录时加载商品
 
     const connectBtn = document.getElementById("connectBtn");
     const withdrawBtn = document.getElementById("withdrawBtn");
@@ -490,6 +499,7 @@
         return parseFloat(ethers.utils.formatEther(wei)).toFixed(4) + " FLR";
     }
 
+    // 更新待提取余额（仅登录后）
     async function updateBalance() {
         if (!contract || !currentAccount) return;
         try {
@@ -506,7 +516,7 @@
         }
     }
 
-    // 加载用户的购买记录
+    // 加载用户的购买记录（仅登录后）
     async function loadPurchases() {
         if (!contract || !currentAccount) {
             purchasesContainer.style.display = "none";
@@ -519,7 +529,6 @@
                 purchasesListDiv.innerHTML = '<div class="empty-purchases">暂无购买记录</div>';
                 return;
             }
-            // 获取每个商品的详情
             let html = '';
             for (let i = 0; i < purchaseIds.length; i++) {
                 const pid = purchaseIds[i];
@@ -543,17 +552,19 @@
         }
     }
 
-    async function loadProducts() {
-        if (!contract) return;
+    // 加载商品列表（使用只读或读写合约）
+    async function loadProducts(useReadOnly = true) {
+        let targetContract = useReadOnly ? readOnlyContract : contract;
+        if (!targetContract) return;
         try {
-            const count = await contract.productCount();
+            const count = await targetContract.productCount();
             if (count == 0) {
                 productsContainer.innerHTML = '<div class="loading">✨ 暂无商品，快来发布第一个吧！</div>';
                 return;
             }
             let html = '<div class="products-grid">';
             for (let i = 1; i <= count; i++) {
-                const product = await contract.products(i);
+                const product = await targetContract.products(i);
                 if (!product.active) continue;
                 const imageUrl = product.imageHash ? `https://ipfs.io/ipfs/${product.imageHash}` : '';
                 const shortDesc = product.description.length > 120 ? product.description.substring(0,120) + '...' : product.description;
@@ -567,25 +578,31 @@
                             <div class="product-name">${escapeHtml(product.name)}</div>
                             <div class="product-description">${escapeHtml(shortDesc)}</div>
                             <div class="product-price">${priceFLR} <small>FLR</small></div>
-                            <button class="buy-btn" data-id="${product.id}">立即购买</button>
+                            <button class="buy-btn" data-id="${product.id}" ${!currentAccount ? 'disabled' : ''}>${!currentAccount ? '连接钱包后购买' : '立即购买'}</button>
                         </div>
                     </div>
                 `;
             }
             html += '</div>';
             productsContainer.innerHTML = html;
-            document.querySelectorAll('.buy-btn').forEach(btn => {
-                btn.addEventListener('click', (e) => {
-                    const productId = btn.getAttribute('data-id');
-                    buyProduct(productId);
+            // 绑定购买事件（仅当已连接钱包时）
+            if (currentAccount && contract) {
+                document.querySelectorAll('.buy-btn').forEach(btn => {
+                    if (!btn.disabled) {
+                        btn.addEventListener('click', (e) => {
+                            const productId = btn.getAttribute('data-id');
+                            buyProduct(productId);
+                        });
+                    }
                 });
-            });
+            }
         } catch (err) {
             console.error(err);
             productsContainer.innerHTML = '<div class="loading">⚠️ 加载失败，请检查网络或合约地址</div>';
         }
     }
 
+    // 购买商品（需要登录）
     async function buyProduct(productId) {
         if (!currentAccount) {
             showMessage("请先连接钱包", true);
@@ -603,12 +620,14 @@
             showMessage(`✅ 购买成功！<br>您的商品链接：<a href="${gatewayUrl}" target="_blank" style="color:#a78bfa;">点击查看</a>`, false);
             // 购买成功后重新加载购买记录
             await loadPurchases();
+            // 可选：重新加载商品列表（例如库存变化等，本合约无库存，可忽略）
         } catch (err) {
             console.error(err);
             showMessage("购买失败：" + (err.message || "未知错误"), true);
         }
     }
 
+    // 提取收益（需要登录）
     async function withdraw() {
         if (!currentAccount) {
             showMessage("请先连接钱包", true);
@@ -630,6 +649,7 @@
         }
     }
 
+    // 发布商品（需要登录）
     async function publishProduct() {
         if (!currentAccount) {
             showMessage("请先连接钱包", true);
@@ -661,13 +681,15 @@
             document.getElementById("productDesc").value = "";
             document.getElementById("productContent").value = "";
             document.getElementById("productPrice").value = "";
-            await loadProducts();
+            // 重新加载商品列表（使用读写合约，但结果相同）
+            await loadProducts(false);
         } catch (err) {
             console.error(err);
             showMessage("发布失败：" + (err.message || "未知错误"), true);
         }
     }
 
+    // 连接钱包
     async function connectWallet() {
         if (!window.ethereum) {
             showMessage("请安装 MetaMask 或 Rabby 钱包", true);
@@ -677,6 +699,7 @@
             const accounts = await window.ethereum.request({ method: "eth_requestAccounts" });
             currentAccount = accounts[0];
             accountDisplay.innerText = currentAccount.slice(0,6) + "..." + currentAccount.slice(-4);
+            // 切换到 Flare 主网
             try {
                 await window.ethereum.request({
                     method: "wallet_switchEthereumChain",
@@ -698,20 +721,30 @@
                     throw switchError;
                 }
             }
+            // 初始化带 signer 的 provider 和 contract
             provider = new ethers.providers.Web3Provider(window.ethereum);
             signer = provider.getSigner();
             contract = new ethers.Contract(CONTRACT_ADDRESS, CONTRACT_ABI, signer);
             connectBtn.innerText = "已连接";
             publishBtn.style.display = "inline-block";
             await updateBalance();
-            await loadProducts();
-            await loadPurchases(); // 加载购买记录
+            await loadProducts(false);  // 使用读写合约重新加载（但数据相同，确保按钮状态）
+            await loadPurchases();
         } catch (err) {
             console.error(err);
             showMessage("连接失败：" + err.message, true);
         }
     }
 
+    // 初始化页面（只读模式）
+    async function init() {
+        // 创建只读 provider 和合约实例
+        const readOnlyProvider = new ethers.providers.JsonRpcProvider(RPC_URL);
+        readOnlyContract = new ethers.Contract(CONTRACT_ADDRESS, CONTRACT_ABI, readOnlyProvider);
+        await loadProducts(true);
+    }
+
+    // 监听钱包事件
     if (window.ethereum) {
         window.ethereum.on("accountsChanged", (accounts) => {
             if (accounts.length === 0) {
@@ -720,8 +753,19 @@
                 connectBtn.innerText = "连接钱包";
                 publishBtn.style.display = "none";
                 withdrawBtn.style.display = "none";
-                productsContainer.innerHTML = '<div class="loading">请连接钱包</div>';
                 purchasesContainer.style.display = "none";
+                balanceDisplay.innerText = "0 FLR";
+                // 恢复只读模式加载商品
+                loadProducts(true);
+                // 重新绑定购买按钮（此时按钮应被禁用）
+                const buyBtns = document.querySelectorAll('.buy-btn');
+                buyBtns.forEach(btn => {
+                    btn.disabled = true;
+                    btn.innerText = "连接钱包后购买";
+                    // 移除原有事件监听
+                    const newBtn = btn.cloneNode(true);
+                    btn.parentNode.replaceChild(newBtn, btn);
+                });
             } else {
                 connectWallet();
             }
@@ -731,6 +775,7 @@
         });
     }
 
+    // 绑定 UI 事件
     connectBtn.addEventListener("click", connectWallet);
     withdrawBtn.addEventListener("click", withdraw);
     publishBtn.addEventListener("click", () => {
@@ -753,6 +798,9 @@
             return m;
         });
     }
+
+    // 启动页面
+    init();
 </script>
 </body>
 </html>

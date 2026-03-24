@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Flare 数字市场 | 去中心化商品交易平台</title>
+    <style>
+        /* 样式与之前完全相同，为节省篇幅略去，实际使用时保留原样式 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(145deg, #0f172a 0%, #1e293b 100%);
+            color: #f1f5f9;
+            min-height: 100vh;
+            padding: 2rem 1.5rem;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(12px);
+            border-radius: 2rem;
+            padding: 1rem 2rem;
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+        }
+
+        .logo h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #a855f7, #3b82f6);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .logo p {
+            font-size: 0.8rem;
+            color: #94a3b8;
+        }
+
+        .wallet-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            background: rgba(30, 41, 59, 0.8);
+            padding: 0.5rem 1.2rem;
+            border-radius: 2rem;
+            backdrop-filter: blur(4px);
+        }
+
+        .balance {
+            font-weight: 500;
+            background: #2d3748;
+            padding: 0.3rem 0.8rem;
+            border-radius: 2rem;
+            font-size: 0.9rem;
+        }
+
+        button {
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            border: none;
+            color: white;
+            font-weight: 600;
+            padding: 0.6rem 1.2rem;
+            border-radius: 2rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 0.9rem;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.05);
+            box-shadow: 0 6px 15px rgba(99,102,241,0.3);
+        }
+
+        button:active {
+            transform: translateY(1px);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid #8b5cf6;
+            box-shadow: none;
+        }
+
+        .btn-outline:hover {
+            background: rgba(139, 92, 246, 0.2);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #10b981, #3b82f6);
+        }
+
+        .section-title {
+            font-size: 1.6rem;
+            margin: 2rem 0 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.8rem;
+            margin-top: 1rem;
+        }
+
+        .product-card {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(8px);
+            border-radius: 1.5rem;
+            overflow: hidden;
+            transition: all 0.3s cubic-bezier(0.2, 0, 0, 1);
+            border: 1px solid rgba(139, 92, 246, 0.2);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .product-card:hover {
+            transform: translateY(-6px);
+            border-color: rgba(139, 92, 246, 0.6);
+            box-shadow: 0 20px 30px -12px rgba(0,0,0,0.4);
+        }
+
+        .product-image {
+            height: 180px;
+            background-size: cover;
+            background-position: center;
+            background-color: #1e293b;
+            position: relative;
+        }
+
+        .product-image .no-img {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            background: #0f172a;
+            color: #64748b;
+            font-size: 0.9rem;
+        }
+
+        .product-info {
+            padding: 1.2rem;
+            flex-grow: 1;
+        }
+
+        .product-name {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            color: #f1f5f9;
+        }
+
+        .product-description {
+            font-size: 0.85rem;
+            color: #cbd5e1;
+            line-height: 1.4;
+            margin-bottom: 1rem;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .product-price {
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: #a78bfa;
+            margin: 0.5rem 0;
+        }
+
+        .product-price small {
+            font-size: 0.8rem;
+            color: #94a3b8;
+            font-weight: normal;
+        }
+
+        .buy-btn {
+            width: 100%;
+            background: linear-gradient(135deg, #10b981, #3b82f6);
+            margin-top: 0.5rem;
+            font-weight: 600;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            backdrop-filter: blur(8px);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: #1e293b;
+            border-radius: 2rem;
+            max-width: 500px;
+            width: 90%;
+            padding: 1.8rem;
+            border: 1px solid #4c1d95;
+            box-shadow: 0 25px 40px rgba(0,0,0,0.3);
+        }
+
+        .modal-content h2 {
+            margin-bottom: 1rem;
+            font-size: 1.6rem;
+        }
+
+        .modal-content input, .modal-content textarea {
+            width: 100%;
+            padding: 0.75rem;
+            margin-bottom: 1rem;
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 1rem;
+            color: #f1f5f9;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+        }
+
+        .modal-content input:focus, .modal-content textarea:focus {
+            outline: none;
+            border-color: #8b5cf6;
+        }
+
+        .modal-content textarea {
+            min-height: 90px;
+            resize: vertical;
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .close-modal {
+            background: #334155;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: #10b981;
+            color: white;
+            padding: 0.8rem 1.5rem;
+            border-radius: 2rem;
+            font-weight: 500;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            z-index: 1100;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            backdrop-filter: blur(8px);
+            animation: slideIn 0.3s ease;
+        }
+
+        .toast.error {
+            background: #ef4444;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 3rem;
+            padding-top: 1.5rem;
+            color: #64748b;
+            font-size: 0.8rem;
+            border-top: 1px solid #334155;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 3rem;
+            color: #94a3b8;
+        }
+
+        @media (max-width: 640px) {
+            body {
+                padding: 1rem;
+            }
+            .header {
+                flex-direction: column;
+                align-items: stretch;
+                padding: 1rem;
+            }
+            .wallet-info {
+                justify-content: space-between;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <div class="logo">
+            <h1>✨ Flare 数字市场</h1>
+            <p>去中心化 · 即买即得 · 创作者收益</p>
+        </div>
+        <div class="wallet-info">
+            <span id="accountDisplay">未连接</span>
+            <span id="balanceDisplay" class="balance">0 FLR</span>
+            <button id="connectBtn">连接钱包</button>
+            <button id="withdrawBtn" class="btn-outline" style="display: none;">💰 提取收益</button>
+        </div>
+    </div>
+
+    <div class="section-title">
+        <span>📦 热门数字商品</span>
+        <button id="publishBtn" class="btn-secondary" style="display: none;">+ 发布商品</button>
+    </div>
+    <div id="productsContainer">
+        <div class="loading">加载商品中...</div>
+    </div>
+
+    <footer>
+        🌟 平台抽成 1% | 所有内容存储于 IPFS，支付后自动获取链接
+    </footer>
+</div>
+
+<!-- 发布商品模态框 -->
+<div id="publishModal" class="modal">
+    <div class="modal-content">
+        <h2>📢 发布新商品</h2>
+        <input type="text" id="productName" placeholder="商品名称 *">
+        <input type="text" id="productImage" placeholder="图片 IPFS 哈希 (可选, 如 Qm...)">
+        <textarea id="productDesc" placeholder="详细说明 *"></textarea>
+        <input type="text" id="productContent" placeholder="内容 IPFS 哈希 * (用户购买后获得)">
+        <input type="text" id="productPrice" placeholder="价格 (FLR) *">
+        <div class="modal-actions">
+            <button id="cancelPublish" class="close-modal">取消</button>
+            <button id="submitPublish">发布商品</button>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/ethers@5.7.2/dist/ethers.umd.min.js"></script>
+<script>
+    // ========== Flare 主网配置 ==========
+    // 合约地址（请替换为您在主网上部署的合约地址）
+    const CONTRACT_ADDRESS = "0x63798e892E48Bd3508515f39E549c546Ece1062e";  // <--- 填入主网合约地址
+
+    // 合约 ABI (与之前一致)
+    const CONTRACT_ABI = [
+        "function owner() view returns (address)",
+        "function platformFeeRate() view returns (uint256)",
+        "function productCount() view returns (uint256)",
+        "function products(uint256) view returns (uint256 id, address publisher, string name, string imageHash, string description, string ipfsHash, uint256 price, bool active, uint256 createdAt)",
+        "function pendingWithdrawals(address) view returns (uint256)",
+        "function addProduct(string _name, string _imageHash, string _description, string _ipfsHash, uint256 _price)",
+        "function buyProduct(uint256 _productId) payable",
+        "function withdraw()",
+        "function getProductDetails(uint256) view returns (address publisher, string name, string imageHash, string description, string ipfsHash, uint256 price, bool active, uint256 createdAt)",
+        "event Purchased(address indexed buyer, uint256 indexed productId, uint256 price, uint256 timestamp)"
+    ];
+
+    // Flare 主网配置
+    const CHAIN_ID = 14;
+    const CHAIN_NAME = "Flare Mainnet";
+    const RPC_URL = "https://flare-api.flare.network/ext/bc/C/rpc";   // 官方公共 RPC
+    const EXPLORER = "https://flare-explorer.flare.network";
+    const NATIVE_CURRENCY = { name: "Flare", symbol: "FLR", decimals: 18 };
+
+    // 全局变量
+    let provider, signer, contract;
+    let currentAccount = null;
+    let pendingBalanceWei = ethers.BigNumber.from(0);
+
+    // DOM 元素
+    const connectBtn = document.getElementById("connectBtn");
+    const withdrawBtn = document.getElementById("withdrawBtn");
+    const publishBtn = document.getElementById("publishBtn");
+    const accountDisplay = document.getElementById("accountDisplay");
+    const balanceDisplay = document.getElementById("balanceDisplay");
+    const productsContainer = document.getElementById("productsContainer");
+    const modal = document.getElementById("publishModal");
+    const cancelPublish = document.getElementById("cancelPublish");
+    const submitPublish = document.getElementById("submitPublish");
+
+    // 辅助函数：显示消息
+    function showMessage(msg, isError = false) {
+        const toast = document.createElement("div");
+        toast.className = `toast ${isError ? "error" : ""}`;
+        toast.innerText = msg;
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), 4000);
+    }
+
+    // 格式化 FLR
+    function formatFLR(wei) {
+        return parseFloat(ethers.utils.formatEther(wei)).toFixed(4) + " FLR";
+    }
+
+    // 更新待提取余额
+    async function updateBalance() {
+        if (!contract || !currentAccount) return;
+        try {
+            const balance = await contract.pendingWithdrawals(currentAccount);
+            pendingBalanceWei = balance;
+            balanceDisplay.innerText = formatFLR(balance);
+            if (balance.gt(0)) {
+                withdrawBtn.style.display = "inline-block";
+            } else {
+                withdrawBtn.style.display = "none";
+            }
+        } catch (err) {
+            console.error("获取余额失败", err);
+        }
+    }
+
+    // 加载商品列表
+    async function loadProducts() {
+        if (!contract) return;
+        try {
+            const count = await contract.productCount();
+            if (count == 0) {
+                productsContainer.innerHTML = '<div class="loading">✨ 暂无商品，快来发布第一个吧！</div>';
+                return;
+            }
+            let html = '<div class="products-grid">';
+            for (let i = 1; i <= count; i++) {
+                const product = await contract.products(i);
+                if (!product.active) continue;
+                const imageUrl = product.imageHash ? `https://ipfs.io/ipfs/${product.imageHash}` : '';
+                const shortDesc = product.description.length > 120 ? product.description.substring(0,120) + '...' : product.description;
+                const priceFLR = ethers.utils.formatEther(product.price);
+                html += `
+                    <div class="product-card">
+                        <div class="product-image" style="background-image: url('${imageUrl}'); background-size: cover;">
+                            ${!product.imageHash ? '<div class="no-img">📁 无预览图</div>' : ''}
+                        </div>
+                        <div class="product-info">
+                            <div class="product-name">${escapeHtml(product.name)}</div>
+                            <div class="product-description">${escapeHtml(shortDesc)}</div>
+                            <div class="product-price">${priceFLR} <small>FLR</small></div>
+                            <button class="buy-btn" data-id="${product.id}">立即购买</button>
+                        </div>
+                    </div>
+                `;
+            }
+            html += '</div>';
+            productsContainer.innerHTML = html;
+            // 绑定购买事件
+            document.querySelectorAll('.buy-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const productId = btn.getAttribute('data-id');
+                    buyProduct(productId);
+                });
+            });
+        } catch (err) {
+            console.error(err);
+            productsContainer.innerHTML = '<div class="loading">⚠️ 加载失败，请检查网络或合约地址</div>';
+        }
+    }
+
+    // 购买商品
+    async function buyProduct(productId) {
+        if (!currentAccount) {
+            showMessage("请先连接钱包", true);
+            return;
+        }
+        try {
+            const product = await contract.products(productId);
+            const price = product.price;
+            const tx = await contract.buyProduct(productId, { value: price });
+            showMessage("⏳ 交易已提交，等待确认...");
+            const receipt = await tx.wait();
+            // 获取商品内容链接
+            const details = await contract.getProductDetails(productId);
+            const ipfsHash = details.ipfsHash;
+            const gatewayUrl = `https://ipfs.io/ipfs/${ipfsHash}`;
+            showMessage(`✅ 购买成功！<br>您的商品链接：<a href="${gatewayUrl}" target="_blank" style="color:#a78bfa;">点击查看</a>`, false);
+        } catch (err) {
+            console.error(err);
+            showMessage("购买失败：" + (err.message || "未知错误"), true);
+        }
+    }
+
+    // 提取收益
+    async function withdraw() {
+        if (!currentAccount) {
+            showMessage("请先连接钱包", true);
+            return;
+        }
+        if (pendingBalanceWei.eq(0)) {
+            showMessage("当前没有可提取的收益", true);
+            return;
+        }
+        try {
+            const tx = await contract.withdraw();
+            showMessage("⏳ 提取交易已提交...");
+            await tx.wait();
+            showMessage("🎉 收益提取成功！");
+            await updateBalance();
+        } catch (err) {
+            console.error(err);
+            showMessage("提取失败：" + (err.message || "未知错误"), true);
+        }
+    }
+
+    // 发布商品
+    async function publishProduct() {
+        if (!currentAccount) {
+            showMessage("请先连接钱包", true);
+            return;
+        }
+        const name = document.getElementById("productName").value.trim();
+        const imageHash = document.getElementById("productImage").value.trim();
+        const description = document.getElementById("productDesc").value.trim();
+        const contentHash = document.getElementById("productContent").value.trim();
+        const priceFLR = document.getElementById("productPrice").value.trim();
+
+        if (!name || !description || !contentHash || !priceFLR) {
+            showMessage("请填写所有带 * 的字段", true);
+            return;
+        }
+        if (isNaN(parseFloat(priceFLR)) || parseFloat(priceFLR) <= 0) {
+            showMessage("价格必须是大于0的数字", true);
+            return;
+        }
+        const priceWei = ethers.utils.parseEther(priceFLR);
+        try {
+            const tx = await contract.addProduct(name, imageHash, description, contentHash, priceWei);
+            showMessage("⏳ 发布交易提交中...");
+            await tx.wait();
+            showMessage("✨ 商品发布成功！");
+            modal.style.display = "none";
+            // 清空表单
+            document.getElementById("productName").value = "";
+            document.getElementById("productImage").value = "";
+            document.getElementById("productDesc").value = "";
+            document.getElementById("productContent").value = "";
+            document.getElementById("productPrice").value = "";
+            await loadProducts();
+        } catch (err) {
+            console.error(err);
+            showMessage("发布失败：" + (err.message || "未知错误"), true);
+        }
+    }
+
+    // 连接钱包 & 网络切换
+    async function connectWallet() {
+        if (!window.ethereum) {
+            showMessage("请安装 MetaMask 或 Rabby 钱包", true);
+            return;
+        }
+        try {
+            // 请求账户
+            const accounts = await window.ethereum.request({ method: "eth_requestAccounts" });
+            currentAccount = accounts[0];
+            accountDisplay.innerText = currentAccount.slice(0,6) + "..." + currentAccount.slice(-4);
+            
+            // 切换到 Flare 主网
+            try {
+                await window.ethereum.request({
+                    method: "wallet_switchEthereumChain",
+                    params: [{ chainId: "0x" + CHAIN_ID.toString(16) }],
+                });
+            } catch (switchError) {
+                if (switchError.code === 4902) {
+                    await window.ethereum.request({
+                        method: "wallet_addEthereumChain",
+                        params: [{
+                            chainId: "0x" + CHAIN_ID.toString(16),
+                            chainName: CHAIN_NAME,
+                            nativeCurrency: NATIVE_CURRENCY,
+                            rpcUrls: [RPC_URL],
+                            blockExplorerUrls: [EXPLORER]
+                        }]
+                    });
+                } else {
+                    throw switchError;
+                }
+            }
+            
+            // 初始化 ethers
+            provider = new ethers.providers.Web3Provider(window.ethereum);
+            signer = provider.getSigner();
+            contract = new ethers.Contract(CONTRACT_ADDRESS, CONTRACT_ABI, signer);
+            
+            connectBtn.innerText = "已连接";
+            publishBtn.style.display = "inline-block";
+            await updateBalance();
+            await loadProducts();
+        } catch (err) {
+            console.error(err);
+            showMessage("连接失败：" + err.message, true);
+        }
+    }
+
+    // 监听账户/网络变化
+    if (window.ethereum) {
+        window.ethereum.on("accountsChanged", (accounts) => {
+            if (accounts.length === 0) {
+                currentAccount = null;
+                accountDisplay.innerText = "未连接";
+                connectBtn.innerText = "连接钱包";
+                publishBtn.style.display = "none";
+                withdrawBtn.style.display = "none";
+                productsContainer.innerHTML = '<div class="loading">请连接钱包</div>';
+            } else {
+                connectWallet();
+            }
+        });
+        window.ethereum.on("chainChanged", () => {
+            window.location.reload();
+        });
+    }
+
+    // 绑定 UI 事件
+    connectBtn.addEventListener("click", connectWallet);
+    withdrawBtn.addEventListener("click", withdraw);
+    publishBtn.addEventListener("click", () => {
+        modal.style.display = "flex";
+    });
+    cancelPublish.addEventListener("click", () => {
+        modal.style.display = "none";
+    });
+    submitPublish.addEventListener("click", publishProduct);
+    window.onclick = (event) => {
+        if (event.target === modal) modal.style.display = "none";
+    };
+
+    // 工具函数
+    function escapeHtml(str) {
+        if (!str) return '';
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        });
+    }
+</script>
+</body>
+</html>
